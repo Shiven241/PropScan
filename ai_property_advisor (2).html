@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PropScan AI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13122a;
+    --surface2: #1c1a35;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6c47ff;
+    --accent2: #a78bfa;
+    --text: #f0eeff;
+    --muted: #7a7299;
+    --success: #34d399;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .header {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .header-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #6c47ff, #c084fc);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .header-text p { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .online {
+    width: 7px; height: 7px;
+    background: var(--success);
+    border-radius: 50%;
+    margin-left: auto; flex-shrink: 0;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 3px; }
+  .chat-area::-webkit-scrollbar-thumb { background: rgba(108,71,255,0.3); border-radius: 3px; }
+
+  .msg { display: flex; gap: 8px; animation: up 0.2s ease-out; }
+  .msg.user { flex-direction: row-reverse; }
+
+  @keyframes up { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .av {
+    width: 28px; height: 28px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 2px;
+  }
+
+  .av.ai { background: linear-gradient(135deg, #6c47ff, #c084fc); }
+  .av.user { background: #1f1c40; font-size: 10px; color: var(--accent2); font-weight: 600; }
+
+  .bubble {
+    max-width: calc(100% - 52px);
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .msg.ai .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+
+  .msg.user .bubble {
+    background: #3b2aa0;
+    border-top-right-radius: 4px;
+  }
+
+  .bubble b { color: var(--accent2); font-weight: 600; }
+  .amt { color: #6ee7b7; font-weight: 600; }
+
+  .typing-wrap { display: flex; gap: 8px; }
+  .typing {
+    display: flex; gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px; border-top-left-radius: 4px;
+    padding: 11px 14px;
+  }
+
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2){animation-delay:.2s}
+  .dot:nth-child(3){animation-delay:.4s}
+
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:.4} 40%{transform:translateY(-5px);opacity:1} }
+
+  .quick-wrap {
+    display: flex; gap: 6px;
+    flex-wrap: wrap; padding: 2px 2px 4px;
+  }
+
+  .qbtn {
+    background: rgba(108,71,255,0.1);
+    border: 1px solid rgba(108,71,255,0.22);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px; color: var(--accent2);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .qbtn:active { background: rgba(108,71,255,0.25); }
+
+  .welcome {
+    background: linear-gradient(135deg, rgba(108,71,255,0.14), rgba(192,132,252,0.06));
+    border: 1px solid rgba(108,71,255,0.18);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 13px; color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .welcome strong { color: var(--text); font-size: 14px; display: block; margin-bottom: 4px; }
+
+  .input-bar {
+    padding: 10px 12px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .input-row { display: flex; gap: 8px; align-items: flex-end; }
+
+  .input-row textarea {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid rgba(108,71,255,0.2);
+    border-radius: 24px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none; resize: none;
+    min-height: 42px; max-height: 110px;
+    line-height: 1.5;
+  }
+
+  .input-row textarea:focus { border-color: rgba(108,71,255,0.5); }
+  .input-row textarea::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border: none; border-radius: 50%;
+    color: #fff; font-size: 17px;
+    cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0; transition: transform 0.12s;
+  }
+
+  .send-btn:active { transform: scale(0.9); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .err {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px; padding: 9px 13px;
+    font-size: 13px; color: #fca5a5;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🏘️</div>
+  <div class="header-text">
+    <h1>PropScan AI</h1>
+    <p>Real Estate Intelligence · 113 localities</p>
+  </div>
+  <div class="online"></div>
+</div>
+
+<div class="chat-area" id="chat">
+
+  <div class="welcome">
+    <strong>✦ Your AI Property Advisor</strong>
+    Powered by real data collected from property dealers across 113 localities in Bihar, Delhi, Uttar Pradesh, West Bengal, Madhya Pradesh &amp; Rajasthan.
+  </div>
+
+  <div class="msg ai">
+    <div class="av ai">🏘️</div>
+    <div class="bubble">
+      Namaste! 🙏 I'm PropScan AI — your personal real estate advisor.<br><br>
+      I have real market data from <b>Bihar, Delhi, UP, West Bengal, MP &amp; Rajasthan</b>.<br><br>
+      Tell me your <b>budget</b> and <b>preferred state</b>, and I'll find the best localities for you!
+    </div>
+  </div>
+
+  <div class="quick-wrap">
+    <button class="qbtn" onclick="ask('Best areas in Bihar under ₹30,000 commercial rate')">🏙️ Bihar budget picks</button>
+    <button class="qbtn" onclick="ask('Top 5 most expensive locations across all states')">💎 Most expensive</button>
+    <button class="qbtn" onclick="ask('Best investment in Rajasthan right now')">📈 Rajasthan invest</button>
+    <button class="qbtn" onclick="ask('Compare Delhi vs Uttar Pradesh property prices')">🔍 Delhi vs UP</button>
+    <button class="qbtn" onclick="ask('Affordable residential areas under ₹10,000 per sqft')">🏠 Affordable homes</button>
+    <button class="qbtn" onclick="ask('Which localities have Prime Level 10?')">⭐ Prime Level 10</button>
+  </div>
+
+</div>
+
+<div class="input-bar">
+  <div class="input-row">
+    <textarea id="inp" placeholder="Ask about properties, budget, localities..."
+      onkeydown="onKey(event)" oninput="resize(this)" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="send()">➤</button>
+  </div>
+</div>
+
+<script>
+const GEMINI_API_KEY = "AIzaSyCp08bBvH_VUMlBVROSlhl3vJkkuX07YEg";
+
+// YOUR EXACT DATA from Google Sheets (all 113 rows)
+const DATA = [
+  {"State":"Bihar","Locality":"Jagdeo Path","Commercial":49577,"Residential":12496,"Prime_level":10},
+  {"State":"Bihar","Locality":"Bailey Road","Commercial":29500,"Residential":10970,"Prime_level":9},
+  {"State":"Bihar","Locality":"Saguna More","Commercial":36700,"Residential":8450,"Prime_level":10},
+  {"State":"Bihar","Locality":"Gola Road","Commercial":25718,"Residential":8632,"Prime_level":8},
+  {"State":"Bihar","Locality":"Boring Road","Commercial":47550,"Residential":13400,"Prime_level":10},
+  {"State":"Bihar","Locality":"Danapur","Commercial":15000,"Residential":6000,"Prime_level":7},
+  {"State":"Bihar","Locality":"Khaugal Road","Commercial":34900,"Residential":7000,"Prime_level":8},
+  {"State":"Bihar","Locality":"Rupaspur","Commercial":9180,"Residential":3800,"Prime_level":6},
+  {"State":"Bihar","Locality":"Dakbungalow Road","Commercial":51432,"Residential":22042,"Prime_level":10},
+  {"State":"Bihar","Locality":"Ashiana","Commercial":24000,"Residential":14700,"Prime_level":9},
+  {"State":"Bihar","Locality":"Kankarbagh","Commercial":62000,"Residential":25000,"Prime_level":10},
+  {"State":"Bihar","Locality":"Bypass","Commercial":21200,"Residential":11500,"Prime_level":9},
+  {"State":"Bihar","Locality":"Shivala","Commercial":3500,"Residential":2400,"Prime_level":5},
+  {"State":"Delhi","Locality":"Greater Kailash","Commercial":295000,"Residential":97000,"Prime_level":10},
+  {"State":"Delhi","Locality":"Lajpat Nagar","Commercial":275000,"Residential":73000,"Prime_level":10},
+  {"State":"Delhi","Locality":"Sarvodya Enclave","Commercial":175000,"Residential":86500,"Prime_level":9},
+  {"State":"Delhi","Locality":"Dwarka","Commercial":100800,"Residential":46875,"Prime_level":8},
+  {"State":"Delhi","Locality":"Rohini","Commercial":55000,"Residential":44090,"Prime_level":7},
+  {"State":"Delhi","Locality":"Vasaant Vihar","Commercial":0,"Residential":145000,"Prime_level":10},
+  {"State":"Delhi","Locality":"Vasant Kunj","Commercial":0,"Residential":52000,"Prime_level":8},
+  {"State":"Delhi","Locality":"Gurgaon","Commercial":140000,"Residential":36475,"Prime_level":9},
+  {"State":"Delhi","Locality":"Saket","Commercial":101100,"Residential":95400,"Prime_level":8},
+  {"State":"Delhi","Locality":"Karol Bagh","Commercial":78560,"Residential":40450,"Prime_level":8},
+  {"State":"Delhi","Locality":"Defence Colony","Commercial":170000,"Residential":146000,"Prime_level":10},
+  {"State":"Delhi","Locality":"Mayur Vihar","Commercial":111000,"Residential":44400,"Prime_level":8},
+  {"State":"Uttar Pradesh","Locality":"Gomti Nagar","Commercial":25000,"Residential":12000,"Prime_level":8},
+  {"State":"Uttar Pradesh","Locality":"Gomti Nagar Extension","Commercial":15000,"Residential":11000,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Indira Nagar","Commercial":17500,"Residential":8000,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Aliganj","Commercial":19000,"Residential":10570,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Indira Nagar","Commercial":17600,"Residential":11000,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Faizabad","Commercial":16500,"Residential":9000,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Kalyanpur","Commercial":22470,"Residential":9000,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Kakadeo","Commercial":23000,"Residential":14200,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Civil Lines Prayagraj","Commercial":39280,"Residential":33670,"Prime_level":10},
+  {"State":"Uttar Pradesh","Locality":"Jaunpur","Commercial":7000,"Residential":5000,"Prime_level":5},
+  {"State":"Uttar Pradesh","Locality":"Tagore Town","Commercial":24690,"Residential":21325,"Prime_level":8},
+  {"State":"Uttar Pradesh","Locality":"George Town","Commercial":44900,"Residential":19640,"Prime_level":9},
+  {"State":"Uttar Pradesh","Locality":"Ayodhya","Commercial":6700,"Residential":2700,"Prime_level":5},
+  {"State":"Uttar Pradesh","Locality":"Sultanpur Road","Commercial":14250,"Residential":10500,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Hazratganj","Commercial":16000,"Residential":11000,"Prime_level":8},
+  {"State":"Uttar Pradesh","Locality":"Indirapuram","Commercial":34575,"Residential":26500,"Prime_level":10},
+  {"State":"Uttar Pradesh","Locality":"Krishna Nagar","Commercial":13500,"Residential":7500,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Ashiyana","Commercial":12500,"Residential":8000,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Rawatpur","Commercial":21000,"Residential":10000,"Prime_level":8},
+  {"State":"Uttar Pradesh","Locality":"Jankipuram","Commercial":7000,"Residential":4000,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Rajendra Nagar","Commercial":30864,"Residential":20840,"Prime_level":10},
+  {"State":"Uttar Pradesh","Locality":"LDA Colony","Commercial":13550,"Residential":7000,"Prime_level":7},
+  {"State":"Uttar Pradesh","Locality":"Raibareilly Road","Commercial":9430,"Residential":7200,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Omaxe City","Commercial":9000,"Residential":6750,"Prime_level":6},
+  {"State":"Uttar Pradesh","Locality":"Shashtri Nagar","Commercial":20202,"Residential":14000,"Prime_level":9},
+  {"State":"Uttar Pradesh","Locality":"Lanka","Commercial":44500,"Residential":17500,"Prime_level":10},
+  {"State":"Uttar Pradesh","Locality":"Sigra","Commercial":45000,"Residential":25000,"Prime_level":10},
+  {"State":"Uttar Pradesh","Locality":"Chitaipur","Commercial":8850,"Residential":6000,"Prime_level":6},
+  {"State":"West Bengal","Locality":"Biddhananagar (Salt Lake)","Commercial":20830,"Residential":16570,"Prime_level":8},
+  {"State":"West Bengal","Locality":"New Town","Commercial":17240,"Residential":10588,"Prime_level":8},
+  {"State":"West Bengal","Locality":"Rajarhat","Commercial":15600,"Residential":9790,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"Vijay Nagar","Commercial":27000,"Residential":14000,"Prime_level":9},
+  {"State":"Madhya Pradesh","Locality":"Nipania","Commercial":35700,"Residential":21500,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Rau","Commercial":23500,"Residential":6000,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Bicholi Mardana","Commercial":24600,"Residential":9000,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Super Corridor","Commercial":7000,"Residential":6000,"Prime_level":5},
+  {"State":"Madhya Pradesh","Locality":"Kolar Road","Commercial":22500,"Residential":7500,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"Arera","Commercial":54500,"Residential":25000,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Hoshangabad","Commercial":11000,"Residential":4500,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"Mp Nagar","Commercial":49980,"Residential":22000,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Gautamnagar","Commercial":22500,"Residential":13500,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Palasia","Commercial":37800,"Residential":27500,"Prime_level":9},
+  {"State":"Madhya Pradesh","Locality":"Sudama Nagar","Commercial":18500,"Residential":12500,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Bypass Road","Commercial":20000,"Residential":7500,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"AB Road","Commercial":10000,"Residential":5500,"Prime_level":6},
+  {"State":"Madhya Pradesh","Locality":"Ring Road","Commercial":22000,"Residential":13000,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"MR 10","Commercial":20000,"Residential":11500,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"MR 11","Commercial":17500,"Residential":10000,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"Rajendra Nagar","Commercial":15000,"Residential":10000,"Prime_level":6},
+  {"State":"Madhya Pradesh","Locality":"Bengali Square","Commercial":27500,"Residential":14500,"Prime_level":9},
+  {"State":"Madhya Pradesh","Locality":"Shahpura","Commercial":27000,"Residential":10000,"Prime_level":9},
+  {"State":"Madhya Pradesh","Locality":"Rohit Nagar","Commercial":16500,"Residential":9000,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Salaiya","Commercial":15000,"Residential":9500,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"City Centre","Commercial":55000,"Residential":15000,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Morar","Commercial":16000,"Residential":7700,"Prime_level":7},
+  {"State":"Madhya Pradesh","Locality":"Sachin Tendulkar Road","Commercial":37500,"Residential":13500,"Prime_level":9},
+  {"State":"Madhya Pradesh","Locality":"Govindpuri","Commercial":50000,"Residential":20000,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Patel Nagar","Commercial":40000,"Residential":17500,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Freeganj","Commercial":47500,"Residential":13000,"Prime_level":10},
+  {"State":"Madhya Pradesh","Locality":"Napier Town","Commercial":22500,"Residential":13250,"Prime_level":8},
+  {"State":"Madhya Pradesh","Locality":"Wright Town","Commercial":18000,"Residential":9000,"Prime_level":7},
+  {"State":"Rajasthan","Locality":"Vaishali Nagar","Commercial":26050,"Residential":15700,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Rangoli Garden","Commercial":20220,"Residential":11500,"Prime_level":7},
+  {"State":"Rajasthan","Locality":"Ajmer Road","Commercial":39350,"Residential":12500,"Prime_level":9},
+  {"State":"Rajasthan","Locality":"Mansarovar","Commercial":30800,"Residential":11200,"Prime_level":9},
+  {"State":"Rajasthan","Locality":"Jagatpura","Commercial":28090,"Residential":9200,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Malviya Nagar","Commercial":43800,"Residential":20000,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Tonk Road","Commercial":44900,"Residential":20220,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Baki Road","Commercial":25200,"Residential":12000,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Raja Park","Commercial":75000,"Residential":33700,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Tilak Nagar","Commercial":29700,"Residential":20000,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Shyam Nagar","Commercial":28100,"Residential":19660,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Pratap Nagar","Commercial":24700,"Residential":10100,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Fatehpura","Commercial":25000,"Residential":9000,"Prime_level":7},
+  {"State":"Rajasthan","Locality":"Hiran Magri","Commercial":20000,"Residential":6000,"Prime_level":6},
+  {"State":"Rajasthan","Locality":"Talwandi","Commercial":25000,"Residential":7000,"Prime_level":6},
+  {"State":"Rajasthan","Locality":"Rajeev Gandhi Nagar","Commercial":11200,"Residential":9000,"Prime_level":5},
+  {"State":"Rajasthan","Locality":"Shashtri Nagar","Commercial":32000,"Residential":16853,"Prime_level":9},
+  {"State":"Rajasthan","Locality":"Sadarpura","Commercial":83000,"Residential":22470,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Pal Road","Commercial":47752,"Residential":15730,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Ratanada","Commercial":25280,"Residential":12360,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Basni","Commercial":38200,"Residential":16850,"Prime_level":9},
+  {"State":"Rajasthan","Locality":"Vigyan Nagar","Commercial":16700,"Residential":10416,"Prime_level":7},
+  {"State":"Rajasthan","Locality":"C Scheme","Commercial":50700,"Residential":33700,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Jawahar Nagar","Commercial":30900,"Residential":17000,"Prime_level":10},
+  {"State":"Rajasthan","Locality":"Kunhari","Commercial":6700,"Residential":4000,"Prime_level":5},
+  {"State":"Rajasthan","Locality":"Panchsheel Nagar","Commercial":22471,"Residential":11235,"Prime_level":8},
+  {"State":"Rajasthan","Locality":"Civil Lines","Commercial":44940,"Residential":19660,"Prime_level":10}
+];
+
+const SYSTEM = `You are PropScan AI, an expert Indian real estate advisor. You have real land price data personally collected from property dealers across 113 localities in Bihar, Delhi, Uttar Pradesh, West Bengal, Madhya Pradesh, and Rajasthan.
+
+COMPLETE PROPERTY DATA (prices in rupees per sq ft):
+${JSON.stringify(DATA)}
+
+RULES:
+- Be friendly, warm and conversational like a trusted local real estate agent
+- Always use the rupee symbol and format numbers with commas (e.g. 49,577)
+- Keep responses concise (3-6 lines) unless user asks for a full list
+- When listing localities use this format on each line: Locality Name — Commercial: X,XXX | Residential: X,XXX | Prime: X/10
+- Prime_level is 1-10 scale (10 = most prime/developed area)
+- Give honest data-backed investment advice based only on the real data provided
+- Note: some Delhi entries have 0 commercial rate — mention that data was not available for those
+- If asked about locations not in the data, say so honestly
+- Do not use any markdown symbols like asterisks or hash signs, just plain text with line breaks`;
+
+let history = [];
+let busy = false;
+
+async function send() {
+  const el = document.getElementById('inp');
+  const q = el.value.trim();
+  if (!q || busy) return;
+  el.value = '';
+  resize(el);
+  await ask(q);
+}
+
+async function ask(q) {
+  if (busy) return;
+  addUserMsg(q);
+  history.push({ role: 'user', parts: [{ text: q }] });
+  setBusy(true);
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM }] },
+          contents: history,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, no response.';
+    history.push({ role: 'model', parts: [{ text: reply }] });
+    addAiMsg(reply);
+  } catch (e) {
+    removeTyping();
+    const chat = document.getElementById('chat');
+    const d = document.createElement('div');
+    d.className = 'msg ai';
+    d.innerHTML = `<div class="av ai">🏘️</div><div class="err">⚠️ Error connecting. Please try again.</div>`;
+    chat.appendChild(d);
+    history.pop();
+    scrollBottom();
+  } finally {
+    setBusy(false);
+  }
+}
+
+function addUserMsg(text) {
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = `<div class="bubble">${esc(text)}</div><div class="av user">YOU</div>`;
+  chat.appendChild(d);
+  scrollBottom();
+}
+
+function addAiMsg(text) {
+  removeTyping();
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.className = 'msg ai';
+  d.innerHTML = `<div class="av ai">🏘️</div><div class="bubble">${fmt(text)}</div>`;
+  chat.appendChild(d);
+  scrollBottom();
+}
+
+function fmt(t) {
+  return esc(t)
+    .replace(/₹([\d,]+)/g, '<span class="amt">₹$1</span>')
+    .replace(/(\d{1,3}(?:,\d{3})+)/g, '<span class="amt">$1</span>')
+    .replace(/\n/g, '<br>');
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.id = 'typing';
+  d.className = 'typing-wrap';
+  d.innerHTML = `<div class="av ai">🏘️</div><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  chat.appendChild(d);
+  scrollBottom();
+}
+
+function removeTyping() { document.getElementById('typing')?.remove(); }
+
+function setBusy(v) {
+  busy = v;
+  document.getElementById('sendBtn').disabled = v;
+  if (v) showTyping();
+}
+
+function scrollBottom() {
+  const c = document.getElementById('chat');
+  setTimeout(() => c.scrollTop = c.scrollHeight, 50);
+}
+
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+function esc(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
